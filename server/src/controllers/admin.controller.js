@@ -60,8 +60,8 @@ async function getOrderAnalytics(req, res) {
         const startOfToday = new Date(now);
         startOfToday.setHours(0, 0, 0, 0);
 
-        const startOfLastWeek = new Date();
-        startOfLastWeek.setDate(now.getDate() - 7);
+        const startOfLast7days = new Date();
+        startOfLast7days.setDate(now.getDate() - 7);
 
         const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
@@ -84,7 +84,7 @@ async function getOrderAnalytics(req, res) {
                         },
                         { $group: { _id: null, count: { $sum: 1 }, revenue: { $sum: "$totalAmount" } } }
                     ],
-                    lastWeek: [
+                    last7days: [
                         {
                             $match: {
                                 paymentStatus: "PAID",
@@ -92,7 +92,7 @@ async function getOrderAnalytics(req, res) {
                                     $ne: "CANCELLED"
                                 },
                                 createdAt: {
-                                    $gte: startOfLastWeek
+                                    $gte: startOfLast7days
                                 }
                             }
                         },
@@ -137,7 +137,7 @@ async function getOrderAnalytics(req, res) {
                     ordersCount: metrics.today[0]?.count || 0,
                     revenue: metrics.today[0]?.revenue || 0
                 },
-                lastWeekRevenue: metrics.lastWeek[0]?.revenue || 0,
+                last7daysRevenue: metrics.last7days[0]?.revenue || 0,
                 thisMonthRevenue: metrics.thisMonth[0]?.revenue || 0,
                 thisYearRevenue: metrics.thisYear[0]?.revenue || 0
             }

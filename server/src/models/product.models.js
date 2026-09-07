@@ -44,7 +44,7 @@ const productSchema = new mongoose.Schema({
     status:{
         type:String,
         enum:["Available","Not Available"],
-        required:true
+        default:"Available"
     }
 },{
     timestamps:true

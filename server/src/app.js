@@ -52,10 +52,18 @@ import notificationRoutes from "./routes/notification.routes.js"
 
 app.use("/api",notificationRoutes)
 
-//admin
+//dashboards
 
 import adminRoutes from "./routes/admin.routes.js"
+import supplierRoutes from "./routes/supplier.routes.js"
+import wholesalerRoutes from "./routes/wholesaler.route.js"
 
 app.use("/api/admin",adminRoutes)
+
+app.use("/api/supplier",supplierRoutes)
+
+app.use("/api/wholesaler",wholesalerRoutes)
+
+
 
 export { app }
