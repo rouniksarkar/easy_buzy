@@ -52,4 +52,10 @@ import notificationRoutes from "./routes/notification.routes.js"
 
 app.use("/api",notificationRoutes)
 
+//admin
+
+import adminRoutes from "./routes/admin.routes.js"
+
+app.use("/api/admin",adminRoutes)
+
 export { app }

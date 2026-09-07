@@ -1,7 +1,7 @@
 import Order from "../models/order.models.js";
 import Product from "../models/product.models.js";
 import PurchaseRequest from "../models/purchaseRequest.model.js";
-import createNotification from "../services/notification.service.js"
+import {createNotification} from "../services/notification.service.js"
 
 async function createPurchaseRequest(req, res) {
 

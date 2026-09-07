@@ -1,6 +1,6 @@
 import express from "express"
-import authMiddleware from "../middleware/auth.middleware"
-import { deleteNotification, getAllNotifications, getOneNotification, readOneNotification } from "../controllers/notification.controller";
+import authMiddleware from "../middleware/auth.middleware.js"
+import { deleteNotification, getAllNotifications, getOneNotification, readOneNotification } from "../controllers/notification.controller.js";
 
 const router = express.Router()
 

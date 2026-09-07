@@ -54,7 +54,7 @@ const orderSchema = new mongoose.Schema(
 
         paymentStatus: {
             type: String,
-            enum: ["PAID", "REFUNDED"],
+            enum: ["PAID","REFUNDED"],
             default: "PAID"
         }
     },
@@ -62,6 +62,8 @@ const orderSchema = new mongoose.Schema(
         timestamps: true
     }
 );
+
+orderSchema.index({createdAt:-1});
 
 const Order = mongoose.model("Order", orderSchema);
 

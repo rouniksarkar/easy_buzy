@@ -1,5 +1,3 @@
-import Notification from "../models/notification.models";
-
 import Notification from "../models/notification.models.js";
 
 async function createNotification({
