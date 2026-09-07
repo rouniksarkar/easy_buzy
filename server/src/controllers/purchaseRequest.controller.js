@@ -1,6 +1,7 @@
 import Order from "../models/order.models.js";
 import Product from "../models/product.models.js";
 import PurchaseRequest from "../models/purchaseRequest.model.js";
+import createNotification from "../services/notification.service.js"
 
 async function createPurchaseRequest(req, res) {
 
@@ -41,6 +42,15 @@ async function createPurchaseRequest(req, res) {
             supplier,
             items: processedItems,
         })
+
+        await createNotification({
+            recipient: supplier._id,
+            type: "PURCHASE_REQUEST",
+            title: "New Purchase Request",
+            message: "You have received a new purchase request.",
+            relatedId: purchaseRequest._id,
+            relatedType: "PurchaseRequest"
+        });
 
         return res.status(200).json({ message: "purchase request created!", purchaseRequest })
     } catch (error) {
@@ -115,6 +125,15 @@ async function acceptPurchaseRequest(req, res) {
 
         await purchaseRequest.save();
 
+        await createNotification({
+            recipient: purchaseRequest.wholesaler,
+            type: "REQUEST_ACCEPTED",
+            title: "Purchase Request Accepted",
+            message: "Your purchase request has been accepted by the supplier.",
+            relatedId: purchaseRequest._id,
+            relatedType: "PurchaseRequest"
+        });
+
         return res.status(201).json({ message: "Purchase request accepted!", purchaseRequest })
     } catch (error) {
         return res.status(500).json({ message: "Failed to accept purchase request", error: error.message })
@@ -145,6 +164,15 @@ async function rejectPurchaseRequest(req, res) {
 
         await purchaseRequest.save();
 
+        await createNotification({
+            recipient: purchaseRequest.wholesaler,
+            type: "REQUEST_REJECTED",
+            title: "Purchase Request Rejected",
+            message: "Your purchase request has been rejected by the supplier.",
+            relatedId: purchaseRequest._id,
+            relatedType: "PurchaseRequest"
+        });
+
         return res.status(201).json({ message: "Purchase request rejected!", purchaseRequest })
     } catch (error) {
         return res.status(500).json({ message: "Failed to reject purchase request", error: error.message })
@@ -174,6 +202,15 @@ async function cancelPurchaseRequest(req, res) {
         purchaseRequest.status = "cancelled";
 
         await purchaseRequest.save();
+
+        await createNotification({
+            recipient: purchaseRequest.supplier,
+            type: "REQUEST_CANCELED",
+            title: "Purchase Request Canceled",
+            message: "Purchase request has been canceled by the wholesaler.",
+            relatedId: purchaseRequest._id,
+            relatedType: "PurchaseRequest"
+        });
 
         return res.status(200).json({ message: "Purchase request canceled!", purchaseRequest })
     } catch (error) {
@@ -250,6 +287,24 @@ async function payPurchaseRequest(req, res) {
             items: purchaseRequest.items,
             totalAmount: purchaseRequest.totalAmount
         })
+
+        await createNotification({
+            recipient: order.supplier,
+            type: "ORDER_CREATED",
+            title: "New Order",
+            message: "A new order has been created after successful payment.",
+            relatedId: order._id,
+            relatedType: "Order"
+        });
+
+        await createNotification({
+            recipient: order.wholesaler,
+            type: "PAYMENT_SUCCESS",
+            title: "Payment Successful",
+            message: "Payment successful. Your order has been created.",
+            relatedId: order._id,
+            relatedType: "Order"
+        });
 
         return res.status(201).json({ sucess: true, message: "Order created from purchesed request!", order })
 

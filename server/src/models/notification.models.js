@@ -14,6 +14,7 @@ const notificationSchema = new mongoose.Schema(
                 "PURCHASE_REQUEST",
                 "REQUEST_ACCEPTED",
                 "REQUEST_REJECTED",
+                "REQUEST_CANCELED",
                 "PAYMENT_SUCCESS",
                 "ORDER_CREATED",
                 "ORDER_PROCESSING",
