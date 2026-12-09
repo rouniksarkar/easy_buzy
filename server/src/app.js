@@ -1,6 +1,8 @@
 import express from "express"
 import cors from "cors"
 import cookieParser from "cookie-parser"
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./config/swagger.js";
 
 const app = express()
 
@@ -64,6 +66,8 @@ app.use("/api/supplier",supplierRoutes)
 
 app.use("/api/wholesaler",wholesalerRoutes)
 
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 
 export { app }
