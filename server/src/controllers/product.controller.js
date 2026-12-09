@@ -56,15 +56,15 @@ async function getProductsController(req, res) {
 
     try {
 
-        const {supplierId} = req.query;
+        const { supplierId } = req.query;
 
         let filter = {};
 
-        if(req.user.role==="supplier"){
-            filter.supplierId=req.user.id
+        if (req.user.role === "supplier") {
+            filter.supplierId = req.user.id
         }
-        else if(supplierId){
-            filter.supplierId=supplierId
+        else if (supplierId) {
+            filter.supplierId = supplierId
         }
 
         const products = await Product.find(filter);
@@ -87,6 +87,12 @@ async function getOneProductController(req, res) {
         const { id } = req.params;
 
         const product = await Product.findById(id);
+
+        if (!product) {
+            return res.status(404).json({
+                message: "Product not found!"
+            });
+        }
 
         return res.status(200).json({ message: "Product fetched!", product })
     } catch (error) {
@@ -131,11 +137,11 @@ async function updateProductController(req, res) {
                 _id: id,
                 supplierId: req.user.id
             },
-            updateProduct,
-            {
-                returnDocument: 'after',
-                runValidators: true
-            }
+                updateProduct,
+                {
+                    returnDocument: 'after',
+                    runValidators: true
+                }
             );
         }
 
@@ -145,7 +151,7 @@ async function updateProductController(req, res) {
             });
         }
 
-        return res.status(201).json({ message: "Products updated successfully!", product })
+        return res.status(200).json({ message: "Products updated successfully!", product })
     } catch (error) {
         console.error("Error on product updating", error);
         return res.status(500).json({ error: "Something went wrong" });
@@ -164,7 +170,7 @@ async function deleteProductController(req, res) {
         } else {
             product = await Product.findOneAndDelete({
                 _id: id,
-                supplier: req.user.id
+                supplierId: req.user.id
             });
         }
 

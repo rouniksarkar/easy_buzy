@@ -98,7 +98,7 @@ async function getAllProfile(req, res) {
     try {
         const logedInUser = req.user;
 
-        const query = {};
+        let query = {};
 
         if (logedInUser.role === "wholesaler") {
             query = { role: "supplier" }
@@ -124,7 +124,7 @@ async function getProfileById(req, res) {
 
     const targetUserId = req.params.id;
 
-    const targetProfile = await User.findById(targetUserId);
+    const targetProfile = await User.findById(targetUserId).select("-pasword");
 
     if (!targetProfile) {
         return res.status(404).json({ message: "No user found!" })
@@ -164,7 +164,7 @@ async function suspendProfile(req, res) {
     try {
         const { id } = req.params;
 
-        const user = await User.findByIdAndUpdate({ id, profileStatus: { $ne: "suspended" } }, { $set: { profileStatus: "suspended" } }, {
+        const user = await User.findOneAndUpdate({_id:id, profileStatus: { $ne: "suspended" } }, { $set: { profileStatus: "suspended" } }, {
             returnDocument: 'after',
             runValidators: true
         });
@@ -185,7 +185,7 @@ async function activateProfile(req, res) {
     try {
         const { id } = req.params;
 
-        const user = await User.findByIdAndUpdate({ id, profileStatus: "suspended" }, { $set: { profileStatus: "activate" } },
+        const user = await User.findOneAndUpdate({ _id:id, profileStatus: "suspended" }, { $set: { profileStatus: "activate" } },
             {
                 returnDocument: 'after',
                 runValidators: true
