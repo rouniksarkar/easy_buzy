@@ -3,7 +3,7 @@ import 'dotenv/config';
 import connectDB from "./db/configDB.js"
 import {app} from "./src/app.js"
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 7000;
 
 connectDB()
 .then(()=>{
