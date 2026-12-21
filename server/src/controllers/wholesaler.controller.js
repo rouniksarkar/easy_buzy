@@ -44,7 +44,7 @@ async function wholesalerDashboard(req, res) {
         })
     } catch (error) {
         return res.status(500).json({
-            sucess: false,
+            success: false,
             message: "Failed to fetch dashboard data",
             error: error.message
         });
