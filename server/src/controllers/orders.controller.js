@@ -1,12 +1,17 @@
 import Order from "../models/order.models.js";
-import {createNotification} from "../services/notification.service.js"
+import { createNotification } from "../services/notification.service.js"
+import { ownerFilter } from "../utils/ownerFilter.js";
+import mongoose from "mongoose";
+import Product from "../models/product.models.js";
 
 async function getOrdersController(req, res) {
 
     try {
         const { purchaseRequest } = req.query;
 
-        const order = await Order.find(purchaseRequest);
+        const filter = ownerFilter(req.user);
+        if (purchaseRequest) filter.purchaseRequest = purchaseRequest;
+        const order = await Order.find(filter);
 
         if (!order) {
             return res.status(404).json({ message: "No order found!" })
@@ -22,7 +27,7 @@ async function getOneOrderController(req, res) {
     try {
         const { id } = req.params;
 
-        const order = await Order.findById(id);
+        const order = await Order.findOne({ _id: id, ...ownerFilter(req.user) });
 
         if (!order) {
             return res.status(404).json({ message: "No order found!" })
@@ -43,11 +48,11 @@ async function cancelOrderController(req, res) {
         const order = await Order.findById(id);
 
         if (!order) {
-            return res.status(404).json({ message: "No order found!" })
+            return res.status(404).json({ message: "No order found!" });
         }
 
-        if (req.user.role !== "wholesaler") {
-            return res.status(500).json({ message: "You are not permited to cancel the order!" })
+        if (req.user.role !== "admin" && order.wholesaler.toString() !== req.user.id) {
+            return res.status(403).json({ message: "You are not permitted to cancel the order!" });
         }
 
         if (req.user.id !== order.wholesaler) {
@@ -58,9 +63,28 @@ async function cancelOrderController(req, res) {
             return res.status(400).json({ message: `Order currently on ${order.status}` })
         }
 
-        order.status = "CANCELLED";
+        let cancelled;
 
-        await order.save();
+        await mongoose.connection.transaction(async (session) => {
+            cancelled = await Order.findOneAndUpdate(
+                { _id: id, status: "PROCESSING" },
+                { status: "CANCELLED", paymentStatus: "REFUNDED" },
+                { session, returnDocument: "after" }
+            );
+            if (!cancelled) return;
+
+            for (const item of cancelled.items) {
+                await Product.updateOne(
+                    { _id: item.product },
+                    { $inc: { quantity: item.quantity } },
+                    { session }
+                );
+            }
+        });
+
+        if (!cancelled) {
+            return res.status(400).json({ message: "Only processing orders can be cancelled" });
+        }
 
         await createNotification({
             recipient: order.supplier,
@@ -85,7 +109,14 @@ async function statusOrderController(req, res) {
 
         const { status } = req.body;
 
-        const order = await Order.findByIdAndUpdate(id, { status: status }, { returnDocument: 'after' })
+        if (!["SHIPPED", "DELIVERED"].includes(status)) {
+            return res.status(400).json({ message: "Invalid status" });
+        }
+        const order = await Order.findOneAndUpdate(
+            { _id: id, status: { $ne: "CANCELLED" }, ...ownerFilter(req.user) },
+            { status },
+            { returnDocument: "after" }
+        );
 
         if (!order) {
             return res.status(404).json({ message: "No order found!" })
@@ -101,7 +132,7 @@ async function statusOrderController(req, res) {
                 relatedType: "Order"
             });
         }
-        else if(order.status==="DELIVERED"){
+        else if (order.status === "DELIVERED") {
             await createNotification({
                 recipient: order.wholesaler,
                 type: "ORDER_DELIVERED",

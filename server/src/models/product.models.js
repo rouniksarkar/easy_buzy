@@ -9,11 +9,11 @@ const productSchema = new mongoose.Schema({
     },
     name:{
         type:String,
-        requird:true
+        required:true
     },
     description:{
         type:String,
-        requird:true
+        required:true
     },
     price:{
         type:Number,

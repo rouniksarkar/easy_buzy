@@ -34,9 +34,9 @@ const userSchema = new mongoose.Schema({
         default:""
     },
     phone:{
-        type:Number,
-        min:10,
-        max:10,
+        type:String,
+        trim: true,
+        match: [/^\d{10}$/, 'Please enter a valid 10-digit phone number'],
         default:""
     },
     fullName:{

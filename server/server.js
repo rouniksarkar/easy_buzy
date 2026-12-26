@@ -11,8 +11,8 @@ connectDB()
         console.log(`server running on port ${PORT}`);       
     })
 })
-.catch(()=>{
+.catch(() => {
     console.log("MongoDb connection fails!");
-    
-})
+    process.exit(1);
+});
 

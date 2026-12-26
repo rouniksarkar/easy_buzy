@@ -1,7 +1,9 @@
 import Order from "../models/order.models.js";
 import Product from "../models/product.models.js";
 import PurchaseRequest from "../models/purchaseRequest.model.js";
-import {createNotification} from "../services/notification.service.js"
+import { createNotification } from "../services/notification.service.js"
+import { ownerFilter } from "../utils/ownerFilter.js";
+import mongoose from "mongoose";
 
 async function createPurchaseRequest(req, res) {
 
@@ -19,6 +21,10 @@ async function createPurchaseRequest(req, res) {
 
                 if (!productData) {
                     throw new Error(`Product not found: ${item.product}`);
+                }
+
+                if (productData.supplierId.toString() !== supplier) {
+                    throw new Error(`"${productData.name}" does not belong to this supplier`);
                 }
 
                 if (productData.quantity < item.quantity) {
@@ -44,7 +50,7 @@ async function createPurchaseRequest(req, res) {
         })
 
         await createNotification({
-            recipient: supplier._id,
+            recipient: supplier,
             type: "PURCHASE_REQUEST",
             title: "New Purchase Request",
             message: "You have received a new purchase request.",
@@ -64,14 +70,8 @@ async function getAllPurchaseRequests(req, res) {
     try {
         const { wholesaler } = req.query;
 
-        let filter = {};
-
-        if (req.user.role === "wholesaler") {
-            filter.wholesaler = req.user.id
-        }
-        else if (wholesaler) {
-            filter.wholesaler = wholesaler
-        }
+        const filter = ownerFilter(req.user);
+        if (req.user.role !== "wholesaler" && wholesaler) filter.wholesaler = wholesaler;
 
         const purchaseRequests = await PurchaseRequest.find(filter);
 
@@ -90,7 +90,10 @@ async function getPurchaseRequestById(req, res) {
     try {
         const { id } = req.params;
 
-        const purchaseRequest = await PurchaseRequest.findById(id);
+        const purchaseRequest = await PurchaseRequest.findOne({ _id: id, ...ownerFilter(req.user) });
+        if (!purchaseRequest) {
+            return res.status(404).json({ message: "No purchase request found!" });
+        }
 
         if (purchaseRequest.length === 0) {
             return res.status(400).json({ message: "No purchase request found!" })
@@ -223,7 +226,9 @@ async function deletePurchaseRequest(req, res) {
     try {
         const { id } = req.params;
 
-        const purchaseRequest = await PurchaseRequest.findByIdAndDelete(id);
+        const purchaseRequest = await PurchaseRequest.findOneAndDelete({
+            _id: id, paymentStatus: { $ne: "paid" }, ...ownerFilter(req.user)
+        });
 
         if (!purchaseRequest) {
             return res.status(400).json({ message: "Purchase request not found!" });
@@ -236,81 +241,60 @@ async function deletePurchaseRequest(req, res) {
 }
 
 async function payPurchaseRequest(req, res) {
+    const fail = (status, message) => Object.assign(new Error(message), { status });
+    let order;
 
     try {
-        const { id } = req.params;
+        await mongoose.connection.transaction(async (session) => {
+            const request = await PurchaseRequest.findOne({ _id: req.params.id, wholesaler: req.user.id }).session(session);
+            if (!request) throw fail(404, "No purchase request found");
+            if (request.status !== "accepted") throw fail(400, "Request not accepted");
+            if (request.paymentStatus === "paid") throw fail(409, "Already paid");
 
-        const purchaseRequest = await PurchaseRequest.findById(id);
-
-        if (!purchaseRequest) {
-            return res.status(400).json({ message: "No purchase request found." });
-        }
-
-        if (purchaseRequest.status !== "accepted") {
-            return res.status(200).json({ message: "Request not accepted!" });
-        }
-
-        purchaseRequest.paymentStatus = "paid";
-
-        await purchaseRequest.save();
-
-        const existingOrder = await Order.findOne({
-            purchaseRequest: purchaseRequest._id
-        })
-
-        if (existingOrder) {
-            return res.status(409).json({
-                message: "Order already exists for this purchase request.",
-                order: existingOrder
-            });
-        }
-
-        for (const item of purchaseRequest.items) {
-            const updatedProductQuantity = await Product.findOneAndUpdate({
-                _id: item.product,
-                quantity: { $gt: item.quantity }
-            }, {
-                $inc: { quantity: -item.quantity }
-            }, {
-                returnDocument: 'after'
-            });
-
-            if (!updatedProductQuantity) {
-                throw new Error(`Insufficient quantity or product not found for ID: ${item.product}`);
+            for (const item of request.items) {
+                const product = await Product.findOneAndUpdate(
+                    { _id: item.product, quantity: { $gte: item.quantity } },
+                    { $inc: { quantity: -item.quantity } },
+                    { session, returnDocument: "after" }
+                );
+                if (!product) throw fail(400, "Insufficient stock");
             }
-        }
 
-        const order = await Order.create({
-            purchaseRequest: purchaseRequest.id,
-            wholesaler: purchaseRequest.wholesaler,
-            supplier: purchaseRequest.supplier,
-            items: purchaseRequest.items,
-            totalAmount: purchaseRequest.totalAmount
-        })
+            request.paymentStatus = "paid";
+            await request.save({ session });
 
-        await createNotification({
-            recipient: order.supplier,
-            type: "ORDER_CREATED",
-            title: "New Order",
-            message: "A new order has been created after successful payment.",
-            relatedId: order._id,
-            relatedType: "Order"
+            [order] = await Order.create([{
+                purchaseRequest: request._id,
+                wholesaler: request.wholesaler,
+                supplier: request.supplier,
+                items: request.items,
+                totalAmount: request.totalAmount
+            }], { session });
         });
-
-        await createNotification({
-            recipient: order.wholesaler,
-            type: "PAYMENT_SUCCESS",
-            title: "Payment Successful",
-            message: "Payment successful. Your order has been created.",
-            relatedId: order._id,
-            relatedType: "Order"
-        });
-
-        return res.status(201).json({ sucess: true, message: "Order created from purchesed request!", order })
-
     } catch (error) {
-        return res.status(500).json({ message: "Failed to create order from purchesed request", error: error.message })
+        return res.status(error.status || 500).json({ message: error.message });
     }
+
+    // createNotification 
+    await createNotification({
+        recipient: order.supplier,
+        type: "ORDER_CREATED",
+        title: "New Order",
+        message: "A new order has been created after successful payment.",
+        relatedId: order._id,
+        relatedType: "Order"
+    });
+
+    await createNotification({
+        recipient: order.wholesaler,
+        type: "PAYMENT_SUCCESS",
+        title: "Payment Successful",
+        message: "Payment successful. Your order has been created.",
+        relatedId: order._id,
+        relatedType: "Order"
+    });
+
+    return res.status(201).json({ message: "Order created!", order });
 }
 
 export {

@@ -10,6 +10,10 @@ async function registerUser(req, res) {
         return res.status(400).json({ message: "All fields are required" });
     }
 
+    if (!["wholesaler", "supplier"].includes(role)) {
+        return res.status(400).json({ message: "Invalid role" });
+    }
+
     const user = await User.create({
         username: username.toLowerCase(),
         email,
@@ -44,11 +48,23 @@ async function loginUser(req, res) {
             return res.status(401).json({ message: "Invalid password" });
         }
 
+        if (user.profileStatus === "suspended") {
+            return res.status(403).json({ message: "Account suspended" });
+        }
+
         const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "1d" });
 
-        res.cookie("token", token)
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 24 * 60 * 60 * 1000
+        });
 
-        return res.status(200).json({ message: "User login successfully" });
+        return res.status(200).json({
+            message: "User login successfully",
+            user: { id: user._id, role: user.role }
+        });
     } catch (error) {
         return res.status(500).json({ message: "some thing went wrong on login", error })
     }
@@ -124,7 +140,7 @@ async function getProfileById(req, res) {
 
     const targetUserId = req.params.id;
 
-    const targetProfile = await User.findById(targetUserId).select("-pasword");
+    const targetProfile = await User.findById(targetUserId).select("-password");
 
     if (!targetProfile) {
         return res.status(404).json({ message: "No user found!" })
@@ -164,7 +180,7 @@ async function suspendProfile(req, res) {
     try {
         const { id } = req.params;
 
-        const user = await User.findOneAndUpdate({_id:id, profileStatus: { $ne: "suspended" } }, { $set: { profileStatus: "suspended" } }, {
+        const user = await User.findOneAndUpdate({ _id: id, profileStatus: { $ne: "suspended" } }, { $set: { profileStatus: "suspended" } }, {
             returnDocument: 'after',
             runValidators: true
         });
@@ -185,7 +201,7 @@ async function activateProfile(req, res) {
     try {
         const { id } = req.params;
 
-        const user = await User.findOneAndUpdate({ _id:id, profileStatus: "suspended" }, { $set: { profileStatus: "activate" } },
+        const user = await User.findOneAndUpdate({ _id: id, profileStatus: "suspended" }, { $set: { profileStatus: "activate" } },
             {
                 returnDocument: 'after',
                 runValidators: true

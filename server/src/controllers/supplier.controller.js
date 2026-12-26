@@ -2,12 +2,13 @@ import Order from "../models/order.models.js";
 import Product from "../models/product.models.js";
 import PurchaseRequest from "../models/purchaseRequest.model.js";
 import User from "../models/user.models.js";
+import mongoose from "mongoose";
 
 async function supplierDashboard(req, res) {
 
     try {
 
-        const supplierId = req.user._id;
+        const supplierId = req.user.id;
 
         const [
             totalProducts,
@@ -24,14 +25,14 @@ async function supplierDashboard(req, res) {
         ] = await Promise.all([
 
             Product.countDocuments({
-                supplier: supplierId
+                supplierId: supplierId
             }),
 
-            Product.countDocuments({ supplier: supplierId, status: "Available" }),
+            Product.countDocuments({ supplierId: supplierId, status: "Available" }),
 
-            Product.find({ supplier: supplierId, quantity: { $gt:0,  $lt: 20 } }).select("name quantity"),
+            Product.find({ supplierId: supplierId, quantity: { $gt:0,  $lt: 20 } }).select("name quantity"),
 
-            Product.find({ supplier: supplierId, quantity: { $eq: 0 } }).select("name quantity"),
+            Product.find({ supplierId: supplierId, quantity: { $eq: 0 } }).select("name quantity"),
 
             PurchaseRequest.countDocuments({ supplier: supplierId, status: "pending" }),
 
@@ -61,7 +62,7 @@ async function supplierDashboard(req, res) {
 
         const customer = await User.find({
             _id: { $in: customerId }
-        }).select("fullname email phone organization")
+        }).select("fullName email phone organisation")
 
         const now = new Date();
 
@@ -74,9 +75,10 @@ async function supplierDashboard(req, res) {
         const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
         const [metrics] = await Order.aggregate([
+            
             {
                 $match: {
-                    supplier: supplierId,
+                    supplier: new mongoose.Types.ObjectId(supplierId),
                     paymentStatus: "PAID",
                     status: { $ne: "CANCELLED" }
                 }

@@ -117,7 +117,7 @@ async function updateProductController(req, res) {
             price: body.price,
             quantity: body.quantity,
             category: body.category,
-            image: body.image || "",
+            ...(body.image !== undefined && { image: body.image }),
             MOQ: body.MOQ,
             unit: body.unit,
             status: body.status
