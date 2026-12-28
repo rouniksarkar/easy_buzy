@@ -19,7 +19,7 @@ interface LoginResponse {
   user?: { role: Role };
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:7000";
 
 // Where each role lands after a successful login.
 const DASHBOARD_BY_ROLE: Record<Role, string> = {

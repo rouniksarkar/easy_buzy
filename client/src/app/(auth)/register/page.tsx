@@ -27,7 +27,7 @@ interface RegisterResponse {
   user?: { _id: string; username: string; email: string; role: Role };
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:7000";
 
 const inputClass =
   "w-full rounded-lg border-[1.5px] border-[#e4dccb] bg-white px-3.5 py-2.5 font-normal text-[#1d2433] focus:border-[#1d2433] focus:outline-none focus:ring-4 focus:ring-[#f4b223]/60";
