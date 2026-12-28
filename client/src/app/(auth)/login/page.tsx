@@ -56,7 +56,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       // Adjust this path to match your Express route for loginUser.
-      const res = await fetch(`${API_URL}/api/users/login`, {
+      const res = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // Required so the browser stores the "token" cookie set by the server.

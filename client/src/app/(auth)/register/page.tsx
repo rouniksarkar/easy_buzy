@@ -70,7 +70,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       // Adjust this path to match your Express route for registerUser.
-      const res = await fetch(`${API_URL}/api/users/register`, {
+      const res = await fetch(`${API_URL}/api/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, username, email }),
