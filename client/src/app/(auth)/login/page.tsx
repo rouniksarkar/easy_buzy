@@ -4,6 +4,7 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bricolage_Grotesque } from "next/font/google";
+import { http } from "@/src/lib/api/client";
 
 const font = Bricolage_Grotesque({ subsets: ["latin"], display: "swap" });
 
@@ -55,34 +56,17 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      // Adjust this path to match your Express route for loginUser.
-      const res = await fetch(`${API_URL}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // Required so the browser stores the "token" cookie set by the server.
-        credentials: "include",
-        body: JSON.stringify({ email, password: form.password }),
-      });
-
-      const data: LoginResponse = await res.json().catch(() => ({
-        message: "Unexpected response from the server.",
-      }));
-
-      if (!res.ok) {
-        setError(data.message || "Login failed. Try again.");
-        return;
-      }
-
+      const { data } = await http.post<LoginResponse>("/api/auth/login", { email, password: form.password });
       const role = data.user?.role;
       if (!role || !(role in DASHBOARD_BY_ROLE)) {
-        setError("Logged in, but your account role is missing. Contact support.");
+        await http.post("/api/auth/logout");
+        setError("This account can't log in here.");
         return;
       }
-
       router.push(DASHBOARD_BY_ROLE[role]);
       router.refresh();
-    } catch {
-      setError("Can't reach the server. Check your connection and try again.");
+    } catch (e) {
+      setError((e as Error).message);
     } finally {
       setLoading(false);
     }

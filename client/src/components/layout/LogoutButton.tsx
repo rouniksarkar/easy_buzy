@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { http } from "@/src/lib/api/client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:7000";
 
@@ -9,21 +10,16 @@ export default function LogoutButton() {
   const [error, setError] = useState("");
 
   const handleLogout = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch(`${API_URL}/api/auth/logout`, {
-        method: "POST",
-        credentials: "include", // sends the token cookie
-      });
-      // 401 means the session has already expired
-      if (!res.ok && res.status !== 401) throw new Error();
-      window.location.replace("/login"); // full reload clears old page data
-    } catch {
-      setError("Couldn't log out. Please try again.");
-      setLoading(false);
-    }
-  };
+  setLoading(true);
+  setError("");
+  try {
+    await http.post("/api/auth/logout");
+    window.location.replace(window.location.pathname.startsWith("/admin") ? "/admin/login" : "/login");
+  } catch (e) {
+    setError((e as Error).message);
+    setLoading(false);
+  }
+};
 
   return (
     <div>

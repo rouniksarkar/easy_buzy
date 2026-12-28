@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import { http } from "@/src/lib/api/client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:7000";
 const input = "rounded-lg border border-[#dbe1ea] px-3 py-2.5 font-normal";
@@ -14,22 +15,15 @@ export default function AdminLoginPage() {
     setLoading(true);
     const form = Object.fromEntries(new FormData(e.currentTarget));
     try {
-      const res = await fetch(`${API_URL}/api/auth/login`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
-      if (res.ok && data.user.role === "admin") {
+      const { data } = await http.post("/api/auth/login", form);
+      if (data.user.role === "admin") {
         window.location.replace("/admin");
         return;
       }
-      // not an admin: remove the cookie that was just set
-      if (res.ok) await fetch(`${API_URL}/api/auth/logout`, { method: "POST", credentials: "include" });
+      await http.post("/api/auth/logout");
       setError("Invalid admin email or password.");
-    } catch {
-      setError("Can't reach the server. Try again.");
+    } catch (e) {
+      setError((e as Error).message);
     }
     setLoading(false);
   };

@@ -4,6 +4,7 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bricolage_Grotesque } from "next/font/google";
+import { http } from "@/src/lib/api/client";
 
 const font = Bricolage_Grotesque({ subsets: ["latin"], display: "swap" });
 
@@ -69,26 +70,11 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      // Adjust this path to match your Express route for registerUser.
-      const res = await fetch(`${API_URL}/api/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, username, email }),
-      });
-
-      const data: RegisterResponse = await res.json().catch(() => ({
-        message: "Unexpected response from the server.",
-      }));
-
-      if (!res.ok) {
-        setError(data.message || "Registration failed. Try again.");
-        return;
-      }
-
+      const { data } = await http.post<RegisterResponse>("/api/auth/register", { ...form, username, email });
       setSuccess(data.message || "Account created.");
       setTimeout(() => router.push("/login"), 1200);
-    } catch {
-      setError("Can't reach the server. Check your connection and try again.");
+    } catch (e) {
+      setError((e as Error).message);
     } finally {
       setLoading(false);
     }
@@ -118,11 +104,10 @@ export default function RegisterPage() {
             {ROLES.map((r) => (
               <label
                 key={r.value}
-                className={`relative flex cursor-pointer flex-col gap-0.5 rounded-xl border-[1.5px] px-4 py-3 focus-within:ring-4 focus-within:ring-[#f4b223]/60 ${
-                  form.role === r.value
+                className={`relative flex cursor-pointer flex-col gap-0.5 rounded-xl border-[1.5px] px-4 py-3 focus-within:ring-4 focus-within:ring-[#f4b223]/60 ${form.role === r.value
                     ? "border-[#1d2433] bg-[#1d2433] text-[#fffaf0]"
                     : "border-[#e4dccb] bg-white"
-                }`}
+                  }`}
               >
                 <input
                   type="radio"
