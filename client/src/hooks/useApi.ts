@@ -37,5 +37,8 @@ export function useApi<T>(path: string, emptyStatus?: number) {
 
 export function useNames() {
   const { data } = useApi<{ profiles: { _id: string; username: string }[] }>("/api/auth/profile");
-  return (id: string) => data?.profiles.find((p) => p._id === id)?.username ?? id.slice(-6);
+  return (id?: string) => {
+    if (!id) return "Unknown";
+    return data?.profiles?.find((p) => p._id === id)?.username ?? id.slice(-6);
+  };
 }

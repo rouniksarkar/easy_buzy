@@ -1,18 +1,6 @@
-import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
-
-const LINKS = [["Dashboard", "dashboard"], ["Products", "products"], ["Requests", "requests"],
-  ["Orders", "orders"], ["Customers", "customers"]];
+import type { ReactNode } from "react";
+import RoleArea from "@/src/components/layout/RoleArea";
 
 export default function SupplierLayout({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <nav className="mb-6 flex flex-wrap gap-2">
-        {LINKS.map(([label, path]) => (
-          <Link key={path} href={`/supplier/${path}`} className="rounded-lg border border-[#dbe1ea] bg-white px-4 py-2 text-sm font-semibold hover:border-[#c9953c]">{label}</Link>
-        ))}
-      </nav>
-      <Suspense fallback={<p>Loading…</p>}>{children}</Suspense>
-    </>
-  );
+  return <RoleArea role="supplier">{children}</RoleArea>;
 }
