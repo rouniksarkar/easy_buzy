@@ -25,6 +25,7 @@
 
 
 import express from "express";
+import User from "../models/user.models.js";
 
 import {
     activateProfile,
@@ -298,5 +299,10 @@ route.put("/:id/suspend", authMiddleware, authorize("admin"), suspendProfile);
  *         description: Failed to activate profile
  */
 route.put("/:id/activate", authMiddleware, authorize("admin"), activateProfile);
+
+route.get("/me", authMiddleware, async (req, res) => {
+    const user = await User.findById(req.user.id).select("-password");
+    return res.status(200).json({ user });
+});
 
 export default route;
