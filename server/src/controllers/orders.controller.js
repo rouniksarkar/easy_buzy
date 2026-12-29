@@ -55,9 +55,6 @@ async function cancelOrderController(req, res) {
             return res.status(403).json({ message: "You are not permitted to cancel the order!" });
         }
 
-        if (req.user.id !== order.wholesaler) {
-            return res.status(500).json({ message: "You are not permited to cancel the order!" })
-        }
 
         if (order.status !== "PROCESSING") {
             return res.status(400).json({ message: `Order currently on ${order.status}` })

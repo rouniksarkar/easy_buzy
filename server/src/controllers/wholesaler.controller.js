@@ -4,7 +4,7 @@ import PurchaseRequest from "../models/purchaseRequest.model.js";
 async function wholesalerDashboard(req, res) {
 
     try {
-        const wholesalerId = req.user._id;
+        const wholesalerId = req.user.id;
 
         const [
             TotalPurchaseRequests,

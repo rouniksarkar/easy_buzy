@@ -3,23 +3,22 @@
 import { useState } from "react";
 import { http } from "@/src/lib/api/client";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:7000";
-
 export default function LogoutButton() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const handleLogout = async () => {
-  setLoading(true);
-  setError("");
-  try {
-    await http.post("/api/auth/logout");
-    window.location.replace(window.location.pathname.startsWith("/admin") ? "/admin/login" : "/login");
-  } catch (e) {
-    setError((e as Error).message);
-    setLoading(false);
-  }
-};
+    setLoading(true);
+    setError("");
+    try {
+      await http.post("/api/auth/logout");
+      localStorage.removeItem("cart");
+      window.location.replace(window.location.pathname.startsWith("/admin") ? "/admin/login" : "/login");
+    } catch (e) {
+      setError((e as Error).message);
+      setLoading(false);
+    }
+  };
 
   return (
     <div>
