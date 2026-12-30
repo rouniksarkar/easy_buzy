@@ -3,7 +3,7 @@ import Notification from "../models/notification.models.js";
 async function getAllNotifications(req, res) {
 
     try {
-        const notifications = await Notification.find({recipient: req.user._id}).sort({ createdAt: -1 });
+        const notifications = await Notification.find({recipient: req.user.id}).sort({ createdAt: -1 });
 
         if (notifications.length===0) {
             return res.status(404).json({ message: "No notification is here!" })
@@ -20,7 +20,7 @@ async function getOneNotification(req, res) {
     try {
         const { id } = req.params;
 
-        const notification = await Notification.findOne({_id:id, recipient: req.user._id});
+        const notification = await Notification.findOne({_id:id, recipient: req.user.id});
 
 
         if (!notification) {
@@ -39,7 +39,7 @@ async function readOneNotification(req, res) {
     try {
         const { id } = req.params;
 
-        const notification = await Notification.findOneAndUpdate({_id:id,recipient: req.user._id},{
+        const notification = await Notification.findOneAndUpdate({_id:id,recipient: req.user.id},{
             isRead: true
         }, {
             returnDocument: 'after',
@@ -59,7 +59,7 @@ async function deleteNotification(req, res) {
     try {
         const { id } = req.params;
 
-        const notification = await Notification.findOneAndDelete({_id:id,recipient: req.user._id});
+        const notification = await Notification.findOneAndDelete({_id:id,recipient: req.user.id});
 
         if (!notification) {
             return res.status(404).json({ message: "No notification is here!" })

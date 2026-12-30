@@ -60,6 +60,12 @@ import contactRoutes from "./routes/contact.routes.js"
 
 app.use("/api/contact",contactRoutes)
 
+// chat
+
+import chatRoutes from "./routes/chat.routes.js"
+
+app.use("/api/chat",chatRoutes)
+
 //dashboards
 
 import adminRoutes from "./routes/admin.routes.js"
