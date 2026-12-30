@@ -8,7 +8,7 @@ export type Role = "admin" | "supplier" | "wholesaler";
 const HOME = { admin: "/admin", supplier: "/supplier/dashboard", wholesaler: "/wholesaler/dashboard" };
 const MENU = {
   admin: [["Overview", "/admin"], ["Analytics", "/admin/analytics"], ["Users", "/admin/users"],
-    ["Products", "/admin/products"], ["Requests", "/admin/requests"], ["Orders", "/admin/orders"]],
+        ["Products", "/admin/products"], ["Requests", "/admin/requests"], ["Orders", "/admin/orders"], ["Contacts", "/admin/contacts"]],
   supplier: [["Dashboard", "/supplier/dashboard"], ["Products", "/supplier/products"], ["Requests", "/supplier/requests"],
     ["Orders", "/supplier/orders"], ["Customers", "/supplier/customers"]],
   wholesaler: [["Dashboard", "/wholesaler/dashboard"], ["Suppliers", "/wholesaler/suppliers"], ["Products", "/wholesaler/products"],
