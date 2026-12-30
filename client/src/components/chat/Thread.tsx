@@ -85,7 +85,7 @@ export default function Thread({ id, otherRole, conversation }: Props) {
           const mine = other && m.sender !== other._id;
           return (
             <div key={m._id} className={`w-fit max-w-[80%] rounded-lg px-3 py-2 ${mine ? "ml-auto bg-[#14213d] text-white" : "bg-[#f3f5f9]"}`}>
-              <p className="whitespace-pre-wrap break-words">{m.text}</p>
+              <p className="whitespace-pre-wrap wrap-break-word">{m.text}</p>
               <p className="text-right text-xs opacity-60">{new Date(m.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</p>
             </div>
           );
