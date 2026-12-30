@@ -54,6 +54,12 @@ import notificationRoutes from "./routes/notification.routes.js"
 
 app.use("/api",notificationRoutes)
 
+//contact
+
+import contactRoutes from "./routes/contact.routes.js"
+
+app.use("/api/contact",contactRoutes)
+
 //dashboards
 
 import adminRoutes from "./routes/admin.routes.js"
