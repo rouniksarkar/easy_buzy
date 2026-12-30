@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
 import { useApi } from "@/src/hooks/useApi";
+import { useConversations } from "@/src/lib/socket";
 
 export type Role = "admin" | "supplier" | "wholesaler";
 const HOME = { admin: "/admin", supplier: "/supplier/dashboard", wholesaler: "/wholesaler/dashboard" };
@@ -20,6 +21,8 @@ export default function RoleArea({ role, children }: { role?: Role; children: Re
   const { data, error } = useApi<{ user: { role: Role } }>("/api/auth/me");
   const actual = data?.user.role;
   const wrong = Boolean(role && actual && role !== actual);
+    const { list } = useConversations(actual === "supplier" || actual === "wholesaler");
+  const unread = list.reduce((sum, c) => sum + c.unreadCount, 0);
   useEffect(() => {
     if (wrong && actual) router.replace(HOME[actual]);
   }, [wrong, actual, router]);
@@ -28,7 +31,7 @@ export default function RoleArea({ role, children }: { role?: Role; children: Re
   return (
     <>
       <nav className="mb-6 flex flex-wrap gap-2">
-        {[...MENU[actual], ["Notifications", "/notifications"], ["Profile", "/profile"]].map(([label, href]) => (
+        {[...MENU[actual],...(actual === "admin" ? [] : [[unread ? `Chat (${unread})` : "Chat", "/chat"]]), ["Notifications", "/notifications"], ["Profile", "/profile"]].map(([label, href]) => (
           <Link key={href} href={href} className="rounded-lg border border-[#dbe1ea] bg-white px-4 py-2 text-sm font-semibold hover:border-[#c9953c]">{label}</Link>
         ))}
       </nav>
