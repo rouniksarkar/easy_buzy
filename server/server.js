@@ -11,6 +11,7 @@ connectDB()
     .then(() => {
         const httpServer = createServer(app);
         const io = initSocket(httpServer);
+        app.set("io", io);
         startNotificationWorker(io);
         httpServer.listen(PORT, () => {
             console.log(`server running on port ${PORT}`);

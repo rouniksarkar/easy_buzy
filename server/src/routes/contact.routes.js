@@ -4,9 +4,11 @@ import authorize from "../middleware/authorize.middleware.js";
 import {
     createContact, getContact, getContactById, editContact,
 } from "../controllers/contact.controller.js";
+import { contactLimit } from "../middleware/rateLimit.middleware.js";
+
 const router = express.Router()
 
-router.post("/",createContact);
+router.post("/", contactLimit, createContact);
 
 router.get("/:page/:limit",authMiddleware,authorize("admin"),getContact);
 

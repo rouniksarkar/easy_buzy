@@ -26,7 +26,7 @@
 
 import express from "express";
 import User from "../models/user.models.js";
-
+import { loginIpLimit, loginLimit, registerLimit } from "../middleware/rateLimit.middleware.js";
 import {
     activateProfile,
     getAllProfile,
@@ -43,6 +43,9 @@ import authorize from "../middleware/authorize.middleware.js";
 
 const route = express.Router();
 
+route.post("/register", registerLimit, registerUser);
+route.post("/login", loginIpLimit, loginLimit, loginUser);
+
 /**
  * @swagger
  * components:
@@ -53,86 +56,86 @@ const route = express.Router();
  *       name: token
  */
 
-/**
- * @swagger
- * /api/v1/users/register:
- *   post:
- *     summary: Register a new user
- *     description: Registers a new supplier or wholesaler account.
- *     tags: [User Authentication]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - username
- *               - email
- *               - password
- *               - role
- *             properties:
- *               username:
- *                 type: string
- *                 example: john
- *               email:
- *                 type: string
- *                 format: email
- *                 example: john@gmail.com
- *               password:
- *                 type: string
- *                 format: password
- *                 example: Password@123
- *               role:
- *                 type: string
- *                 enum: [supplier, wholesaler]
- *                 example: supplier
- *     responses:
- *       201:
- *         description: User registered successfully
- *       400:
- *         description: All fields are required
- *       500:
- *         description: Registration failed
- */
-route.post("/register", registerUser);
+// /**
+//  * @swagger
+//  * /api/v1/users/register:
+//  *   post:
+//  *     summary: Register a new user
+//  *     description: Registers a new supplier or wholesaler account.
+//  *     tags: [User Authentication]
+//  *     requestBody:
+//  *       required: true
+//  *       content:
+//  *         application/json:
+//  *           schema:
+//  *             type: object
+//  *             required:
+//  *               - username
+//  *               - email
+//  *               - password
+//  *               - role
+//  *             properties:
+//  *               username:
+//  *                 type: string
+//  *                 example: john
+//  *               email:
+//  *                 type: string
+//  *                 format: email
+//  *                 example: john@gmail.com
+//  *               password:
+//  *                 type: string
+//  *                 format: password
+//  *                 example: Password@123
+//  *               role:
+//  *                 type: string
+//  *                 enum: [supplier, wholesaler]
+//  *                 example: supplier
+//  *     responses:
+//  *       201:
+//  *         description: User registered successfully
+//  *       400:
+//  *         description: All fields are required
+//  *       500:
+//  *         description: Registration failed
+//  */
+// route.post("/register", registerUser);
 
-/**
- * @swagger
- * /api/v1/users/login:
- *   post:
- *     summary: User login
- *     description: Authenticates a supplier, wholesaler or admin and sets a JWT cookie.
- *     tags: [User Authentication]
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [email, password]
- *             properties:
- *               email:
- *                 type: string
- *                 format: email
- *                 example: john@gmail.com
- *               password:
- *                 type: string
- *                 format: password
- *                 example: Password@123
- *     responses:
- *       200:
- *         description: User logged in successfully. JWT token is set in the token cookie.
- *       400:
- *         description: Email and password are required
- *       401:
- *         description: Invalid password
- *       404:
- *         description: User not found
- *       500:
- *         description: Login failed
- */
-route.post("/login", loginUser);
+// /**
+//  * @swagger
+//  * /api/v1/users/login:
+//  *   post:
+//  *     summary: User login
+//  *     description: Authenticates a supplier, wholesaler or admin and sets a JWT cookie.
+//  *     tags: [User Authentication]
+//  *     requestBody:
+//  *       required: true
+//  *       content:
+//  *         application/json:
+//  *           schema:
+//  *             type: object
+//  *             required: [email, password]
+//  *             properties:
+//  *               email:
+//  *                 type: string
+//  *                 format: email
+//  *                 example: john@gmail.com
+//  *               password:
+//  *                 type: string
+//  *                 format: password
+//  *                 example: Password@123
+//  *     responses:
+//  *       200:
+//  *         description: User logged in successfully. JWT token is set in the token cookie.
+//  *       400:
+//  *         description: Email and password are required
+//  *       401:
+//  *         description: Invalid password
+//  *       404:
+//  *         description: User not found
+//  *       500:
+//  *         description: Login failed
+//  */
+// route.post("/login", loginUser);
 
 /**
  * @swagger

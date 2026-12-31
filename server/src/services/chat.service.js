@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Conversation from "../models/conversation.model.js";
 import Message from "../models/message.model.js";
 import User from "../models/user.models.js";
+import { hit } from "./rateLimit.service.js";
 
 // Used by the REST routes now, and by Socket.IO in the next step
 
@@ -82,6 +83,10 @@ export async function getMessages(user, conversationId, { before, limit }) {
 }
 
 export async function sendMessage(user, conversationId, text) {
+
+    const rate = await hit(`chat:${user.id}`, 10);
+    if (rate && rate.count > 20) throw chatError(429, "You're sending messages too fast");
+    
     const conversation = await findMyConversation(conversationId, user);
 
     if (typeof text !== "string") throw chatError(400, "Message is required");

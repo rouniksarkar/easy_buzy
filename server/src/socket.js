@@ -1,6 +1,6 @@
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
-import User from "./models/user.models.js";
+import { getAuthUser } from "./services/authCache.service.js";
 import { sendMessage } from "./services/chat.service.js";
 
 const ORIGINS = ["http://localhost:3000", "http://localhost:5173", "http://localhost:5174"];
@@ -11,7 +11,7 @@ async function getUser(socket) {
     if (!token) return null;
     try {
         const { id } = jwt.verify(token, process.env.JWT_SECRET);
-        const user = await User.findById(id).select("role profileStatus");
+        const user = await getAuthUser(id);
         if (!user || user.profileStatus === "suspended") return null;
         return { id, role: user.role };
     } catch {

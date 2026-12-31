@@ -1,6 +1,6 @@
 import User from "../models/user.models.js"
 import jwt from "jsonwebtoken";
-
+import { setAuthUser } from "../services/authCache.service.js";
 
 async function registerUser(req, res) {
 
@@ -189,6 +189,9 @@ async function suspendProfile(req, res) {
             return res.status(404).json({ message: "User not found!" })
         }
 
+        await setAuthUser(user);
+        req.app.get("io")?.in(`user:${id}`).disconnectSockets(true);
+
         return res.status(200).json({ message: "Profile suspended!", user })
     } catch (error) {
         return res.status(200).json({ message: "Failed to profile suspend!", error: error.message })
@@ -211,6 +214,8 @@ async function activateProfile(req, res) {
         if (!user) {
             return res.status(404).json({ message: "User not found!" })
         }
+
+        await setAuthUser(user);
 
         return res.status(200).json({ message: "Profile Activated!", user })
     } catch (error) {
