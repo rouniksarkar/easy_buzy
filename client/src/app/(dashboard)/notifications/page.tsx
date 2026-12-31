@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useApi } from "@/src/hooks/useApi";
+import { useEffect } from "react";
+import { getSocket } from "@/src/lib/socket";
 
 type Notification = {
   _id: string;
@@ -16,7 +18,16 @@ const SECTION: Record<string, string> = { PurchaseRequest: "requests", Order: "o
 
 export default function NotificationsPage() {
   // the backend answers 404 when the list is empty
-  const { data, error, loading, run } = useApi<{ notifications: Notification[] }>("/api/notifications", 404);
+  const { data, error, loading, run, load } = useApi<{ notifications: Notification[] }>("/api/notifications", 404);
+  useEffect(() => {
+  const s = getSocket();
+  s.on("notification:new", load);
+  s.on("connect", load); // catch up after a disconnect
+  return () => {
+    s.off("notification:new", load);
+    s.off("connect", load);
+  };
+}, [load]);
   const { data: me } = useApi<{ user: { role: string } }>("/api/auth/me");
   const list = data?.notifications ?? [];
   const role = me?.user.role;

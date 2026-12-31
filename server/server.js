@@ -10,8 +10,8 @@ const PORT = process.env.PORT || 7000;
 connectDB()
     .then(() => {
         const httpServer = createServer(app);
-        initSocket(httpServer);
-        startNotificationWorker();
+        const io = initSocket(httpServer);
+        startNotificationWorker(io);
         httpServer.listen(PORT, () => {
             console.log(`server running on port ${PORT}`);
         })

@@ -2,10 +2,13 @@ import { Worker } from "bullmq";
 import { createRedis } from "../config/redis.js";
 import { saveNotification } from "../services/notification.service.js";
 
-export function startNotificationWorker() {
+export function startNotificationWorker(io) {
     const worker = new Worker(
         "notifications",
-        async (job) => { await saveNotification(job.data); },
+        async (job) => {
+            const notification = await saveNotification(job.data);
+            io.to(`user:${notification.recipient}`).emit("notification:new", notification);
+        },
         { connection: createRedis({ maxRetriesPerRequest: null }), concurrency: 5 }
     );
 

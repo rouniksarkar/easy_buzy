@@ -32,7 +32,7 @@ export function useApi<T>(path: string, emptyStatus?: number) {
     }
   };
 
-  return { data, error, loading, run };
+  return { data, error, loading, run, load };
 }
 
 export function useNames() {
