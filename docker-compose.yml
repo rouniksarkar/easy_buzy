@@ -1,27 +1,37 @@
-version: "3.8"
-
 services:
+  redis:
+    image: redis:7-alpine
+    restart: always
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - redis_data:/data
   server:
     build: ./server
     container_name: server
     restart: always
     ports:
-      - "3000:3000"
+      - "7000:7000"
     env_file:
       - ./server/.env
     volumes:
       - ./server:/app
       - /app/node_modules
+    environment:
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - redis
     command: npm run dev
 
   client:
     build: ./client
     container_name: client
     ports:
-      - "5173:5173"
+      - "3000:3000"
     volumes:
       - ./client:/app
       - /app/node_modules
     depends_on:
       - server
     command: npm run dev
+volumes:
+  redis_data:

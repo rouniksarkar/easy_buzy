@@ -51,12 +51,16 @@ const notificationSchema = new mongoose.Schema(
         isRead: {
             type: Boolean,
             default: false
-        }
+        },
+        dedupeKey: { type: String },
     },
     {
         timestamps: true
     }
 );
+
+notificationSchema.index({ dedupeKey: 1 }, { unique: true, sparse: true });
+notificationSchema.index({ recipient: 1, createdAt: -1 });
 
 const Notification = mongoose.model(
     "Notification",

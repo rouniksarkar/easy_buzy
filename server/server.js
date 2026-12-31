@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { createServer } from "http";
 import { initSocket } from "./src/socket.js";
-
+import { startNotificationWorker } from "./src/workers/notification.worker.js";
 import connectDB from "./db/configDB.js"
 import { app } from "./src/app.js"
 
@@ -11,7 +11,7 @@ connectDB()
     .then(() => {
         const httpServer = createServer(app);
         initSocket(httpServer);
-
+        startNotificationWorker();
         httpServer.listen(PORT, () => {
             console.log(`server running on port ${PORT}`);
         })
