@@ -3,6 +3,8 @@ import { createNotification } from "../services/notification.service.js"
 import { ownerFilter } from "../utils/ownerFilter.js";
 import mongoose from "mongoose";
 import Product from "../models/product.models.js";
+import { clearDashboards } from "../services/dashboardCache.service.js";
+
 
 async function getOrdersController(req, res) {
 
@@ -83,6 +85,8 @@ async function cancelOrderController(req, res) {
             return res.status(400).json({ message: "Only processing orders can be cancelled" });
         }
 
+        await clearDashboards(order);
+
         await createNotification({
             recipient: order.supplier,
             type: "ORDER_CANCELLED",
@@ -118,6 +122,8 @@ async function statusOrderController(req, res) {
         if (!order) {
             return res.status(404).json({ message: "No order found!" })
         }
+
+        await clearDashboards(order);
 
         if (order.status === "SHIPPED") {
             await createNotification({

@@ -21,6 +21,7 @@ import {
     getAdminDashboard,
     getOrderAnalytics
 } from "../controllers/admin.controller.js";
+import cacheDashboard from "../middleware/cacheDashboard.middleware.js";
 
 const router = express.Router();
 
@@ -83,6 +84,7 @@ router.get(
     "/dashboard",
     authMiddleware,
     authorize("admin"),
+    cacheDashboard(() => "admin"),
     getAdminDashboard
 );
 
@@ -138,6 +140,7 @@ router.get(
     "/orderAnalytics",
     authMiddleware,
     authorize("admin"),
+    cacheDashboard(() => "admin"),
     getOrderAnalytics
 );
 

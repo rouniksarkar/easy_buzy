@@ -4,6 +4,8 @@ import PurchaseRequest from "../models/purchaseRequest.model.js";
 import { createNotification } from "../services/notification.service.js"
 import { ownerFilter } from "../utils/ownerFilter.js";
 import mongoose from "mongoose";
+import { clearDashboards } from "../services/dashboardCache.service.js";
+
 
 async function createPurchaseRequest(req, res) {
 
@@ -48,6 +50,8 @@ async function createPurchaseRequest(req, res) {
             supplier,
             items: processedItems,
         })
+
+        await clearDashboards(purchaseRequest);
 
         await createNotification({
             recipient: supplier,
@@ -128,6 +132,8 @@ async function acceptPurchaseRequest(req, res) {
 
         await purchaseRequest.save();
 
+        await clearDashboards(purchaseRequest);
+
         await createNotification({
             recipient: purchaseRequest.wholesaler,
             type: "REQUEST_ACCEPTED",
@@ -166,6 +172,8 @@ async function rejectPurchaseRequest(req, res) {
         purchaseRequest.status = "rejected";
 
         await purchaseRequest.save();
+
+        await clearDashboards(purchaseRequest);
 
         await createNotification({
             recipient: purchaseRequest.wholesaler,
@@ -206,6 +214,8 @@ async function cancelPurchaseRequest(req, res) {
 
         await purchaseRequest.save();
 
+        await clearDashboards(purchaseRequest);
+
         await createNotification({
             recipient: purchaseRequest.supplier,
             type: "REQUEST_CANCELED",
@@ -233,6 +243,8 @@ async function deletePurchaseRequest(req, res) {
         if (!purchaseRequest) {
             return res.status(400).json({ message: "Purchase request not found!" });
         }
+
+        await clearDashboards(purchaseRequest);
 
         return res.status(200).json({ message: "Purchase request deleted!", purchaseRequest });
     } catch (error) {
@@ -275,6 +287,7 @@ async function payPurchaseRequest(req, res) {
         return res.status(error.status || 500).json({ message: error.message });
     }
 
+    await clearDashboards(order);
     // createNotification 
     await createNotification({
         recipient: order.supplier,

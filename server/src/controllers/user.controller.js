@@ -1,6 +1,7 @@
 import User from "../models/user.models.js"
 import jwt from "jsonwebtoken";
 import { setAuthUser } from "../services/authCache.service.js";
+import { clearDashboards } from "../services/dashboardCache.service.js";
 
 async function registerUser(req, res) {
 
@@ -22,6 +23,8 @@ async function registerUser(req, res) {
     });
 
     const createdUser = await User.findById(user._id).select("-password");
+
+    await clearDashboards();
 
     return res.status(201).json({ message: "User register successfully", user: createdUser });
 

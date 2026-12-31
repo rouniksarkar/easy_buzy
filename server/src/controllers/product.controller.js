@@ -1,4 +1,5 @@
 import Product from "../models/product.models.js";
+import { clearDashboards } from "../services/dashboardCache.service.js";
 
 async function createProductController(req, res) {
 
@@ -38,6 +39,8 @@ async function createProductController(req, res) {
             status: body.status,
             unit: body.unit,
         })
+
+        await clearDashboards({ supplier: product.supplierId });
 
         return res.status(201).json({
             message: "Product created successfully!",
@@ -151,6 +154,8 @@ async function updateProductController(req, res) {
             });
         }
 
+        await clearDashboards({ supplier: product.supplierId });
+
         return res.status(200).json({ message: "Products updated successfully!", product })
     } catch (error) {
         console.error("Error on product updating", error);
@@ -179,6 +184,8 @@ async function deleteProductController(req, res) {
                 message: "Product not found or you are not authorized"
             });
         }
+
+        await clearDashboards({ supplier: product.supplierId });
 
         return res.status(200).json({ message: "Products deleted successfully!", product })
     } catch (error) {

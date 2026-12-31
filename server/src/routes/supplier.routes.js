@@ -15,6 +15,7 @@ import express from "express";
 import authMiddleware from "../middleware/auth.middleware.js";
 import authorize from "../middleware/authorize.middleware.js";
 import { supplierDashboard } from "../controllers/supplier.controller.js";
+import cacheDashboard from "../middleware/cacheDashboard.middleware.js";
 
 const router = express.Router();
 
@@ -144,6 +145,7 @@ router.get(
     "/dashboard",
     authMiddleware,
     authorize("supplier"),
+    cacheDashboard((req) => `supplier:${req.user.id}`),
     supplierDashboard
 );
 
