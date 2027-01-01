@@ -5,66 +5,14 @@ import { createNotification } from "../services/notification.service.js"
 import { ownerFilter } from "../utils/ownerFilter.js";
 import mongoose from "mongoose";
 import { clearDashboards } from "../services/dashboardCache.service.js";
-
+import * as purchaseService from "../services/purchaseRequest.service.js";
 
 async function createPurchaseRequest(req, res) {
-
-    const { supplier, items } = req.body;
-
-    if (!supplier || !items || items.length === 0) {
-        return res.status(400).json({ message: "Supplier and at least one item are required" })
-    }
-
     try {
-
-        const processedItems = await Promise.all(
-            items.map(async (item) => {
-                const productData = await Product.findById(item.product);
-
-                if (!productData) {
-                    throw new Error(`Product not found: ${item.product}`);
-                }
-
-                if (productData.supplierId.toString() !== supplier) {
-                    throw new Error(`"${productData.name}" does not belong to this supplier`);
-                }
-
-                if (productData.quantity < item.quantity) {
-                    throw new Error(
-                        `Insufficient stock for "${productData.name}". Available: ${productData.stock}, Requested: ${item.quantity}`
-                    );
-                }
-
-                return {
-                    product: item.product,
-                    quantity: item.quantity,
-                    price: productData.price,
-                    total: productData.price * item.quantity,
-                }
-            })
-        )
-
-
-        const purchaseRequest = await PurchaseRequest.create({
-            wholesaler: req.user.id,
-            supplier,
-            items: processedItems,
-        })
-
-        await clearDashboards(purchaseRequest);
-
-        await createNotification({
-            recipient: supplier,
-            type: "PURCHASE_REQUEST",
-            title: "New Purchase Request",
-            message: "You have received a new purchase request.",
-            relatedId: purchaseRequest._id,
-            relatedType: "PurchaseRequest"
-        });
-
-        return res.status(200).json({ message: "purchase request created!", purchaseRequest })
+        const purchaseRequest = await purchaseService.createPurchaseRequest(req.user.id, req.body ?? {});
+        return res.status(200).json({ message: "purchase request created!", purchaseRequest });
     } catch (error) {
-        return res.status(500).json({ message: "purchase request creation failed!", error: error.message })
+        return res.status(error.status || 500).json({ message: error.message });
     }
 }
 
