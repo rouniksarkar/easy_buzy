@@ -109,28 +109,29 @@ async function getPurchaseRequestById(req, res) {
     }
 }
 
+//Atomic accept, reject and cancel
+
+async function changePendingStatus(req, status) {
+    const filter = { _id: req.params.id, ...ownerFilter(req.user) };
+
+    const updated = await PurchaseRequest.findOneAndUpdate(
+        { ...filter, status: "pending" },
+        { status },
+        { returnDocument: "after" }
+    );
+    if (updated) return { purchaseRequest: updated };
+
+    const existing = await PurchaseRequest.findOne(filter);
+    return existing
+        ? { code: 400, message: `Request already ${existing.status}!` }
+        : { code: 404, message: "Purchase request not found!" };
+}
+
 async function acceptPurchaseRequest(req, res) {
 
     try {
-        const { id } = req.params;
-
-        const purchaseRequest = await PurchaseRequest.findById(id);
-
-        if (!purchaseRequest) {
-            return res.status(404).json({ message: "Purchase request not found!" })
-        }
-
-        if (req.user.role === "supplier" && purchaseRequest.supplier.toString() !== req.user.id) {
-            return res.status(403).json({ message: "You are not authorize to accept request!" })
-        }
-
-        if (purchaseRequest.status !== "pending") {
-            return res.status(400).json({ message: `Request allready ${purchaseRequest.status}!` })
-        }
-
-        purchaseRequest.status = "accepted";
-
-        await purchaseRequest.save();
+        const { purchaseRequest, code, message } = await changePendingStatus(req, "accepted");
+        if (!purchaseRequest) return res.status(code).json({ message });
 
         await clearDashboards(purchaseRequest);
 
@@ -153,25 +154,8 @@ async function acceptPurchaseRequest(req, res) {
 async function rejectPurchaseRequest(req, res) {
 
     try {
-        const { id } = req.params;
-
-        const purchaseRequest = await PurchaseRequest.findById(id);
-
-        if (!purchaseRequest) {
-            return res.status(404).json({ message: "Purchase request not found!" })
-        }
-
-        if (req.user.role === "supplier" && purchaseRequest.supplier.toString() !== req.user.id) {
-            return res.status(403).json({ message: "You are not authorize to accept request!" })
-        }
-
-        if (purchaseRequest.status !== "pending") {
-            return res.status(400).json({ message: `Request allready ${purchaseRequest.status}!` })
-        }
-
-        purchaseRequest.status = "rejected";
-
-        await purchaseRequest.save();
+        const { purchaseRequest, code, message } = await changePendingStatus(req, "rejected");
+        if (!purchaseRequest) return res.status(code).json({ message });
 
         await clearDashboards(purchaseRequest);
 
@@ -194,25 +178,8 @@ async function rejectPurchaseRequest(req, res) {
 async function cancelPurchaseRequest(req, res) {
 
     try {
-        const { id } = req.params;
-
-        const purchaseRequest = await PurchaseRequest.findById(id);
-
-        if (!purchaseRequest) {
-            return res.status(404).json({ message: "Purchase request not found!" })
-        }
-
-        if (req.user.role === "wholesaler" && purchaseRequest.wholesaler.toString() !== req.user.id) {
-            return res.status(403).json({ message: "You are not authorize to accept request!" })
-        }
-
-        if (purchaseRequest.status !== "pending") {
-            return res.status(400).json({ message: `Request allready ${purchaseRequest.status}!` })
-        }
-
-        purchaseRequest.status = "cancelled";
-
-        await purchaseRequest.save();
+        const { purchaseRequest, code, message } = await changePendingStatus(req, "cancelled");
+        if (!purchaseRequest) return res.status(code).json({ message });
 
         await clearDashboards(purchaseRequest);
 

@@ -34,7 +34,8 @@ const productSchema = new mongoose.Schema({
     },
     MOQ:{
         type:Number,
-        required:true
+        required:true,
+        min:1
     },
     unit:{
         type:String,

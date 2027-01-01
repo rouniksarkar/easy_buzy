@@ -31,6 +31,16 @@ const orderSchema = new mongoose.Schema(
                 quantity: {
                     type: Number,
                     required: true
+                },
+                price: { 
+                    type: Number, 
+                    required: true, 
+                    min: 0 
+                },
+                total: { 
+                    type: Number, 
+                    required: true, 
+                    min: 0 
                 }
             }
         ],
@@ -56,7 +66,9 @@ const orderSchema = new mongoose.Schema(
             type: String,
             enum: ["PAID","REFUNDED"],
             default: "PAID"
-        }
+        },
+        shippedAt: Date,
+        deliveredAt: Date
     },
     {
         timestamps: true

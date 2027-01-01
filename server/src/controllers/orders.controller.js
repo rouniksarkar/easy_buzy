@@ -110,17 +110,24 @@ async function statusOrderController(req, res) {
 
         const { status } = req.body;
 
-        if (!["SHIPPED", "DELIVERED"].includes(status)) {
+        const steps = {
+            SHIPPED: { from: "PROCESSING", dateField: "shippedAt" },
+            DELIVERED: { from: "SHIPPED", dateField: "deliveredAt" }
+        };
+
+        if (!Object.hasOwn(steps, status)) {
             return res.status(400).json({ message: "Invalid status" });
         }
+        const { from, dateField } = steps[status];
+
         const order = await Order.findOneAndUpdate(
-            { _id: id, status: { $ne: "CANCELLED" }, ...ownerFilter(req.user) },
-            { status },
+            { _id: id, status: from, ...ownerFilter(req.user) },
+            { status, [dateField]: new Date() },
             { returnDocument: "after" }
         );
 
         if (!order) {
-            return res.status(404).json({ message: "No order found!" })
+            return res.status(404).json({ message: `No ${from} order found` })
         }
 
         await clearDashboards(order);
