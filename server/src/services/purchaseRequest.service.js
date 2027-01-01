@@ -25,7 +25,8 @@ export async function priceItems(supplierId, items) {
     if (!p || p.status !== "Available") throw fail(`Product not available: ${id}`);
     if (quantity < p.MOQ) throw fail(`Minimum order for ${p.name} is ${p.MOQ} ${p.unit}`);
     if (quantity > p.quantity) throw fail(`Only ${p.quantity} ${p.unit} of ${p.name} in stock`);
-    return { product: p._id, quantity, price: p.price, total: p.price * quantity };
+    const price = p.offer?.endsAt > new Date() ? p.offer.price : p.price;
+    return { product: p._id, quantity, price, total: price * quantity };
   }));
 }
 

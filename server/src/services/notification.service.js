@@ -11,7 +11,7 @@ export function saveNotification(data) {
 }
 
 export async function createNotification(data) {
-    const job = { ...data, dedupeKey: `${data.type}-${data.relatedId}-${data.recipient}` };
+    const job = { ...data, dedupeKey: data.dedupeKey ?? `${data.type}-${data.relatedId}-${data.recipient}` };
 
     try {
         await addNotificationJob(job);

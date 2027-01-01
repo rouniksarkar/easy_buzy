@@ -1,5 +1,10 @@
 import Product from "../models/product.models.js";
 import { clearDashboards } from "../services/dashboardCache.service.js";
+import Order from "../models/order.models.js";
+import PurchaseRequest from "../models/purchaseRequest.model.js";
+import Conversation from "../models/conversation.model.js";
+import { createNotification } from "../services/notification.service.js";
+
 
 async function createProductController(req, res) {
 
@@ -194,5 +199,44 @@ async function deleteProductController(req, res) {
     }
 }
 
-export { createProductController, getProductsController, getOneProductController, updateProductController, deleteProductController }
+async function createOfferController(req, res) {
+    try {
+        const discount = Number(req.body?.discountPercent);
+        const days = Number(req.body?.days);
+        if (!(discount >= 1 && discount <= 90) || !(days >= 1 && days <= 30)) {
+            return res.status(400).json({ message: "Discount must be 1-90% and days 1-30" });
+        }
+
+        const supplier = req.user.id;
+        const product = await Product.findOne({ _id: req.params.id, supplierId: supplier });
+        if (!product) return res.status(404).json({ message: "Product not found!" });
+
+        product.offer = {
+            price: Math.round(product.price * (100 - discount)) / 100,
+            endsAt: new Date(Date.now() + days * 86400000)
+        };
+        await product.save();
+
+        const lists = await Promise.all(
+            [Order, PurchaseRequest, Conversation].map(m => m.distinct("wholesaler", { supplier }))
+        );
+        const customers = [...new Set(lists.flat().map(String))];
+
+        await Promise.all(customers.map(recipient => createNotification({
+            recipient,
+            type: "PRODUCT_OFFER",
+            title: "New offer",
+            message: `${discount}% off ${product.name} for ${days} day(s).`,
+            relatedId: product._id,
+            relatedType: "Product",
+            dedupeKey: `offer-${product._id}-${product.offer.endsAt.getTime()}-${recipient}`
+        })));
+
+        return res.status(201).json({ message: "Offer created!", product, notified: customers.length });
+    } catch (error) {
+        return res.status(500).json({ message: "Failed to create offer", error: error.message });
+    }
+}
+
+export { createProductController, getProductsController, getOneProductController, updateProductController, deleteProductController, createOfferController }
 

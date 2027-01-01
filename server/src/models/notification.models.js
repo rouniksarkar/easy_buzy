@@ -20,7 +20,8 @@ const notificationSchema = new mongoose.Schema(
                 "ORDER_PROCESSING",
                 "ORDER_SHIPPED",
                 "ORDER_DELIVERED",
-                "ORDER_CANCELLED"
+                "ORDER_CANCELLED",
+                "PRODUCT_OFFER"
             ],
             required: true
         },
@@ -44,7 +45,8 @@ const notificationSchema = new mongoose.Schema(
             enum: [
                 "PurchaseRequest",
                 "Order",
-                "Payment"
+                "Payment",
+                "Product"
             ]
         },
 

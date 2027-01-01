@@ -23,6 +23,7 @@ import authMiddleware from "../middleware/auth.middleware.js";
 import authorize from "../middleware/authorize.middleware.js";
 
 import {
+    createOfferController,
     createProductController,
     deleteProductController,
     getOneProductController,
@@ -287,5 +288,7 @@ route.delete(
     authorize("supplier", "admin"),
     deleteProductController
 );
+
+route.post("/offer/:id", authMiddleware, authorize("supplier"), createOfferController);
 
 export default route;

@@ -46,7 +46,8 @@ const productSchema = new mongoose.Schema({
         type:String,
         enum:["Available","Not Available"],
         default:"Available"
-    }
+    },
+    offer: { price: Number, endsAt: Date }
 },{
     timestamps:true
 })
