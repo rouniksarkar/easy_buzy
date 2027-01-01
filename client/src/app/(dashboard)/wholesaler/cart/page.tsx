@@ -4,13 +4,14 @@ import { useState } from "react";
 import DataTable, { btn } from "@/src/components/ui/DataTable";
 import { setCart, useCart } from "@/src/context/CartContext";
 import { api, money } from "@/src/lib/api/client";
+import { priceOf } from "@/src/types/wholesale";
 
 export default function Cart() {
   const cart = useCart();
   const router = useRouter();
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
-  const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const total = cart.reduce((sum, i) => sum + priceOf(i) * i.qty, 0);
   const valid = cart.every((i) => i.qty >= i.MOQ && i.qty <= i.quantity);
   const send = async () => {
     setSending(true);
@@ -26,11 +27,11 @@ export default function Cart() {
     setSending(false);
   };
   const rows = cart.map((i) => ({ key: i._id, cells: [
-    i.name, money(i.price),
+    i.name, money(priceOf(i)),
     <input key="q" type="number" min={i.MOQ} max={i.quantity} value={i.qty || ""} aria-label={`Quantity of ${i.name}`}
       onChange={(e) => setCart(cart.map((x) => (x._id === i._id ? { ...x, qty: Number(e.target.value) } : x)))}
       className="w-24 rounded-md border border-[#dbe1ea] px-2 py-1" />,
-    money(i.price * i.qty),
+    money(priceOf(i) * i.qty),
     <button key="r" className={btn} onClick={() => setCart(cart.filter((x) => x._id !== i._id))}>Remove</button>,
   ] }));
   return (

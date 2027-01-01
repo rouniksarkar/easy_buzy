@@ -30,6 +30,7 @@ import {
     getProductsController,
     updateProductController
 } from "../controllers/product.controller.js";
+import { offerLimit } from "../middleware/rateLimit.middleware.js";
 
 const route = express.Router();
 
@@ -289,6 +290,6 @@ route.delete(
     deleteProductController
 );
 
-route.post("/offer/:id", authMiddleware, authorize("supplier"), createOfferController);
+route.post("/offer/:id", authMiddleware, authorize("supplier"), offerLimit, createOfferController);
 
 export default route;

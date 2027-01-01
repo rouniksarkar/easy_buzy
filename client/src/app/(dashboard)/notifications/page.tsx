@@ -11,10 +11,10 @@ type Notification = {
   isRead: boolean;
   createdAt: string;
   relatedId?: string;
-  relatedType?: "PurchaseRequest" | "Order" | "Payment";
+  relatedType?: "PurchaseRequest" | "Order" | "Payment" | "Product";
 };
 
-const SECTION: Record<string, string> = { PurchaseRequest: "requests", Order: "orders" };
+const SECTION: Record<string, string> = { PurchaseRequest: "requests", Order: "orders", Product: "products" };
 
 export default function NotificationsPage() {
   // the backend answers 404 when the list is empty

@@ -46,3 +46,7 @@ export const contactLimit = rateLimit({ name: "contact", limit: 5, windowSec: 60
 export const uploadLimit = rateLimit({
     name: "upload", limit: 30, windowSec: 10 * 60, key: (req) => req.user.id
 });
+
+export const offerLimit = rateLimit({
+    name: "offer", limit: 5, windowSec: 60 * 60, key: (req) => req.user.id
+});

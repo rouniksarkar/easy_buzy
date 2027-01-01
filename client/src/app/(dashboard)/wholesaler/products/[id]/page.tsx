@@ -6,6 +6,7 @@ import { addToCart } from "@/src/context/CartContext";
 import { useApi, useNames } from "@/src/hooks/useApi";
 import { money } from "@/src/lib/api/client";
 import type { Product } from "@/src/types/wholesale";
+import Price from "@/src/components/products/Price";
 
 export default function ProductPage() {
   const { id } = useParams<{ id: string }>();
@@ -25,7 +26,7 @@ export default function ProductPage() {
       <h1 className="text-3xl font-bold">{p.name}</h1>
       <Link href={`/wholesaler/suppliers/${p.supplierId}`} className="underline">{name(p.supplierId)}</Link>
       <p className="my-3">{p.description}</p>
-      <p className="text-2xl font-bold">{money(p.price)} per {p.unit}</p>
+      <p className="text-2xl font-bold"><Price p={p} /> per {p.unit}</p>
       <p className="mb-4 text-sm">Minimum order {p.MOQ}, {p.quantity} in stock</p>
       {canBuy ? (
         <form onSubmit={submit} className="flex gap-2">

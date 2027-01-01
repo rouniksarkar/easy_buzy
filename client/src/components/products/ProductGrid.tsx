@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useApi, useNames } from "@/src/hooks/useApi";
 import { money } from "@/src/lib/api/client";
 import type { Product } from "@/src/types/wholesale";
+import Price from "./Price";
 
 export default function ProductGrid({ supplierId }: { supplierId?: string }) {
   const q = supplierId ? `?supplierId=${supplierId}` : "";
@@ -24,7 +25,7 @@ export default function ProductGrid({ supplierId }: { supplierId?: string }) {
             <div className="p-4">
               <h2 className="font-bold">{p.name}</h2>
               <p className="text-sm text-[#4a5568]">{name(p.supplierId)}</p>
-              <p className="mt-2 text-xl font-bold">{money(p.price)} <span className="text-sm font-normal">per {p.unit}</span></p>
+              <p className="mt-2 text-xl font-bold"><Price p={p} /> <span className="text-sm font-normal">per {p.unit}</span></p>
               <p className="text-sm">Minimum order {p.MOQ}, {p.quantity} in stock</p>
             </div>
           </Link>
